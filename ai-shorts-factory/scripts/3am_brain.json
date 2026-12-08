@@ -1,0 +1,51 @@
+{
+  "id": "3am_brain",
+  "lane": "relatable_humour",
+  "duration": 27.0,
+  "fps": 30,
+  "contact": {"name": "My Brain", "initial": "B"},
+  "clock": [
+    {"t": 0.0, "minutes": 187},
+    {"t": 16.4, "minutes": 227},
+    {"t": 20.6, "minutes": 227},
+    {"t": 21.8, "minutes": 360}
+  ],
+  "dawn": {"from": 20.6, "to": 22.0},
+  "alarm": {"from": 22.0, "to": 23.4},
+  "shake": {"from": 22.0, "to": 23.4, "amp": 12},
+  "messages": [
+    {"side": "them", "text": "you awake?", "typing_from": 1.0, "t": 1.8},
+    {"side": "me", "text": "no", "t": 3.3},
+    {"side": "them", "text": "remember that embarrassing thing from 2014?", "typing_from": 4.4, "t": 5.3},
+    {"side": "me", "text": "NO", "t": 7.2},
+    {"side": "them", "text": "let's replay it in 4K", "typing_from": 8.0, "t": 8.8},
+    {"side": "me", "text": "please stop", "t": 10.4},
+    {"side": "them", "text": "also you never replied to that text from last Tuesday", "typing_from": 11.3, "t": 12.4},
+    {"side": "me", "text": "i hate it here", "t": 14.6},
+    {"side": "them", "text": "it's 3:47. you wake up at 6", "typing_from": 15.5, "t": 16.4},
+    {"side": "me", "text": "i know", "t": 18.2},
+    {"side": "them", "text": "ok. sleep now. goodnight", "typing_from": 19.0, "t": 19.8},
+    {"side": "them", "text": "good morning!!", "typing_from": 22.6, "t": 23.3},
+    {"side": "me", "text": "i hate you", "t": 24.0}
+  ],
+  "captions": [
+    {"start": 0.3, "end": 3.4, "text": "POV: it's 3 AM and you have work at 8"},
+    {"start": 7.4, "end": 11.0, "text": "your brain replays your worst moments"},
+    {"start": 15.0, "end": 18.6, "text": "and then reminds you what time it is"},
+    {"start": 20.6, "end": 22.2, "text": "Two hours later..."},
+    {"start": 24.4, "end": 27.0, "text": "Every. Single. Night."}
+  ],
+  "audio": {
+    "bpm": 76,
+    "minor": ["Am", "F", "C", "G"],
+    "major": ["C", "G", "Am", "F"],
+    "switch_at": 21.8,
+    "whoosh": {"from": 20.6, "to": 21.8},
+    "sting_at": 24.6
+  },
+  "metadata": {
+    "title": "My brain at 3 AM is a menace #shorts",
+    "description": "POV: it's 3 AM, you have work at 8, and your brain has other plans. Tell me you've been here too.\n\nOriginal animated skit by Unhinged Planet. All visuals, music and sound effects are generated from scratch.",
+    "hashtags": ["#shorts", "#relatable", "#funny", "#3am", "#overthinking", "#cantsleep", "#comedy", "#skit"]
+  }
+}

@@ -5,6 +5,8 @@ Modular AI-powered YouTube Shorts production system for **Unhinged Planet** (@un
 - **Stage 1**: Video ingestion, transcription and scene detection.
 - **Stage 2**: AI content discovery — candidate detection, scoring, allocation and human review.
 - **Stage 3**: 9:16 rendering — clip extraction, ASS captions and vertical Short encoding.
+- **Original content ($0)**: scripted, fully original animated skits with synthesised music and
+  sound effects. No third-party footage, no paid APIs. See *Original content workflow* below.
 
 ## Content strategy
 
@@ -56,11 +58,16 @@ ai-shorts-factory/
 │   ├── clip.py             Clip extraction from source video
 │   ├── captions.py         SRT-to-ASS caption generation
 │   ├── render.py           9:16 crop, caption burn-in and encoding
-│   └── pipeline.py         Orchestrates Stage 1 + Stage 2 (never renders)
+│   ├── pipeline.py         Orchestrates Stage 1 + Stage 2 (never renders)
+│   ├── skit.py             Original animated chat-skit renderer
+│   ├── audio_synth.py      Original music + SFX synthesis
+│   └── make_short.py       Script -> finished Short with metadata
+├── scripts/                Original skit scripts (JSON)
 ├── tests/
 │   ├── test_stage1.py      Stage 1 test suite (7 tests)
 │   ├── test_stage2.py      Stage 2 test suite (19 tests)
-│   └── test_stage3.py      Stage 3 test suite (25 tests)
+│   ├── test_stage3.py      Stage 3 test suite (25 tests)
+│   └── test_original.py    Original-content workflow tests (5 tests)
 ├── sources/                Ingested video files
 ├── transcripts/            SRT files and transcript metadata
 ├── metadata/               Registry, ffprobe data, scene data
@@ -69,6 +76,33 @@ ai-shorts-factory/
 ├── clips/                  Extracted source clips
 └── logs/
 ```
+
+## Original content workflow ($0, no third-party footage)
+
+The channel makes its own footage. Each Short starts as a script in `scripts/*.json`
+(timed chat messages, captions, metadata) and is produced locally on CPU:
+
+```bash
+python3 src/make_short.py scripts/3am_brain.json
+# -> renders/3am_brain_short.mp4       1080x1920 H.264/AAC, captions, music + SFX
+# -> renders/3am_brain_metadata.json   title, description, hashtags, status: pending_review
+```
+
+| Step | Module | What it does |
+|---|---|---|
+| Audio | `audio_synth.py` | Music and sound effects synthesised from scratch (numpy). No samples, nothing to license |
+| Visuals | `skit.py` | Animated chat-skit drawn frame by frame in Pillow, piped to FFmpeg |
+| Captions + encode | `captions.py`, `render.py` | Stage 3, unchanged |
+| Output | `make_short.py` | Verifies the MP4 (1080x1920, h264/aac, not silent, 15-40s) and writes metadata |
+
+Nothing is published. Output is `pending_review` / `approved_by_human: false`; you watch it and
+upload it yourself. The Stage 2/3 approval gate still applies to any discovered/third-party
+candidates. Original scripts are your own work, so the human checkpoint is reviewing the
+finished Short before upload.
+
+`bpy` (Blender as a Python module, free) renders on CPU with the Cycles engine only; Eevee needs a
+GPU/EGL. It is reserved for the GTA-inspired lane (original low-poly scenes, no Rockstar names,
+logos, fonts or HUD).
 
 ## Full pipeline
 

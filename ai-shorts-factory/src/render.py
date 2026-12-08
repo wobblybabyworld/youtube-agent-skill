@@ -151,7 +151,9 @@ def render_short(clip_path, ass_path=None, output_path=None, candidate_id=None,
 
 def render_candidate(candidate, clip_path, transcript_segments,
                      source_srt_path=None, config_overrides=None):
-    """Full render pipeline for a single candidate.
+    """Full render pipeline for a single APPROVED, rights-verified candidate.
+
+    Refuses (returns None) otherwise.
 
     1. Generate ASS captions from transcript segments for the clip range
     2. Render crop + captions into final 9:16 Short
@@ -168,6 +170,12 @@ def render_candidate(candidate, clip_path, transcript_segments,
     """
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
     import captions
+    import clip as clip_mod
+
+    ok, reason = clip_mod.check_renderable(candidate)
+    if not ok:
+        print(f"Refused: {reason}", file=sys.stderr)
+        return None
 
     cid = candidate.get("candidate_id", "unknown")
 
@@ -198,15 +206,74 @@ def render_candidate(candidate, clip_path, transcript_segments,
     }
 
 
+def render_approved(candidates_path, source_dir=None, transcripts_dir=None):
+    """Render every human-approved candidate in a candidates JSON file.
+
+    Reads review_status from disk (where review.py saves it), so only
+    candidates a person approved are ever rendered. Returns list of results.
+    """
+    sys.path.insert(0, str(PROJECT_ROOT / "src"))
+    import clip as clip_mod
+
+    data = json.loads(Path(candidates_path).read_text())
+    all_cands = data["candidates"] if isinstance(data, dict) else data
+    approved = [c for c in all_cands if c.get("review_status") == "approved"]
+    print(f"  {len(approved)} approved of {len(all_cands)} candidates "
+          f"({len(all_cands) - len(approved)} not approved — skipped)")
+    if not approved:
+        print("  Nothing to render. Approve candidates first: python3 src/review.py "
+              f"{candidates_path}")
+        return []
+
+    source_dir = Path(source_dir) if source_dir else clip_mod.SOURCES_DIR
+    transcripts_dir = Path(transcripts_dir) if transcripts_dir else PROJECT_ROOT / "transcripts"
+
+    results = []
+    for i, cand in enumerate(approved, 1):
+        cid = cand.get("candidate_id", "unknown")
+        print(f"\n  [{i}/{len(approved)}] {cid} ({cand['start']:.1f}s-{cand['end']:.1f}s)")
+
+        meta_path = transcripts_dir / f"{Path(cand['source_filename']).stem}.meta.json"
+        if not meta_path.exists():
+            print(f"    Skipped: transcript not found: {meta_path}", file=sys.stderr)
+            continue
+        segments = json.loads(meta_path.read_text())["segments"]
+
+        clip_path = clip_mod.extract_candidate_clip(cand, source_dir=source_dir)
+        if not clip_path:
+            print("    Skipped: clip not extracted")
+            continue
+
+        res = render_candidate(cand, clip_path, segments)
+        if res:
+            results.append(res)
+        else:
+            print("    Skipped: render failed")
+    return results
+
+
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Render a 9:16 Short from a clip")
-    parser.add_argument("clip", help="Path to extracted clip")
-    parser.add_argument("--ass", default=None, help="Path to ASS subtitle file")
-    parser.add_argument("--output", default=None, help="Output path")
+    parser = argparse.ArgumentParser(
+        description="Render 9:16 Shorts. Use --candidates to render APPROVED candidates only.")
+    parser.add_argument("clip", nargs="?", help="Low-level: path to an extracted clip")
+    parser.add_argument("--candidates", default=None,
+                        help="Candidates JSON — renders only human-approved candidates")
+    parser.add_argument("--ass", default=None, help="Low-level: ASS subtitle file")
+    parser.add_argument("--output", default=None, help="Low-level: output path")
     args = parser.parse_args()
 
-    out = render_short(args.clip, ass_path=args.ass, output_path=args.output)
-    if not out:
-        sys.exit(1)
+    if args.candidates:
+        results = render_approved(args.candidates)
+        print("\n  Rendered Shorts:")
+        for r in results:
+            print(f"    {r['render_path']}")
+        if not results:
+            sys.exit(1)
+    elif args.clip:
+        out = render_short(args.clip, ass_path=args.ass, output_path=args.output)
+        if not out:
+            sys.exit(1)
+    else:
+        parser.error("give --candidates <file> or a clip path")

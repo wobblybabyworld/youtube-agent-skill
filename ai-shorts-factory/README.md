@@ -56,11 +56,11 @@ ai-shorts-factory/
 │   ├── clip.py             Clip extraction from source video
 │   ├── captions.py         SRT-to-ASS caption generation
 │   ├── render.py           9:16 crop, caption burn-in and encoding
-│   └── pipeline.py         Orchestrates Stage 1 + Stage 2 + Stage 3
+│   └── pipeline.py         Orchestrates Stage 1 + Stage 2 (never renders)
 ├── tests/
 │   ├── test_stage1.py      Stage 1 test suite (7 tests)
 │   ├── test_stage2.py      Stage 2 test suite (19 tests)
-│   └── test_stage3.py      Stage 3 test suite (20 tests)
+│   └── test_stage3.py      Stage 3 test suite (25 tests)
 ├── sources/                Ingested video files
 ├── transcripts/            SRT files and transcript metadata
 ├── metadata/               Registry, ffprobe data, scene data
@@ -73,7 +73,7 @@ ai-shorts-factory/
 ## Full pipeline
 
 ```bash
-# Full pipeline — Stage 1 + Stage 2 + Stage 3
+# Stage 1 + Stage 2 — ingest, transcribe, find and score candidates (renders nothing)
 python3 src/pipeline.py /path/to/video.mp4 --rights authorized_download
 
 # Process licensed footage
@@ -85,11 +85,9 @@ python3 src/pipeline.py "https://youtube.com/watch?v=XXXX" --rights authorized_d
 # Stage 1 only (ingest, transcribe, scenes — no candidate detection)
 python3 src/pipeline.py /path/to/video.mp4 --skip-stage2
 
-# Stage 1 + Stage 2 only (no rendering)
-python3 src/pipeline.py /path/to/video.mp4 --skip-stage3
-
-# Render all candidates (not just approved ones)
-python3 src/pipeline.py /path/to/video.mp4 --render-all
+# Then: review and approve candidates, and only then render them
+python3 src/review.py candidates/video_candidates.json
+python3 src/render.py --candidates candidates/video_candidates.json
 
 # Custom batch size
 python3 src/pipeline.py /path/to/video.mp4 --batch-size 10
@@ -148,10 +146,10 @@ python3 src/captions.py transcripts/video.srt --output renders/clip.ass \
 ### Rendering
 
 ```bash
-# Render a 9:16 Short from a clip (no captions)
-python3 src/render.py clips/video_clip.mp4
+# Render every human-approved candidate (clip + captions + 9:16) to renders/
+python3 src/render.py --candidates candidates/video_candidates.json
 
-# Render with ASS captions burned in
+# Low-level: render an already-extracted clip (no approval check; for testing)
 python3 src/render.py clips/video_clip.mp4 --ass renders/clip.ass
 ```
 
@@ -272,9 +270,14 @@ Shorts:
    captions are burned in. Output uses H.264/AAC in MP4 at the quality
    settings in `config/render.json`.
 
-By default only approved candidates are rendered. If none are approved the
-pipeline renders the top N by score (batch size). Use `--render-all` to render
-every candidate.
+**Approval gate:** nothing is ever rendered automatically. `pipeline.py` stops
+after Stage 2. `render.py --candidates` re-reads the candidates file from disk
+and renders only candidates with `review_status == "approved"`. In addition,
+`clip.extract_candidate_clip` and `render.render_candidate` refuse any candidate
+that is not approved or whose source rights are not verified, regardless of
+caller.
+
+Output: `renders/<candidate_id>_short.mp4` (1080x1920, H.264/AAC).
 
 ## What comes next
 

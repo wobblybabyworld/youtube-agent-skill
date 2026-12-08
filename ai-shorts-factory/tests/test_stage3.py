@@ -384,9 +384,14 @@ def test_render_candidate_full():
             print("  SKIP (ffmpeg not available)")
             return True
 
-        result = render.render_candidate(
-            CANDIDATE_RECORD, str(source), SYNTHETIC_SEGMENTS,
-        )
+        orig_dir = render.RENDERS_DIR
+        render.RENDERS_DIR = Path(tmpdir) / "renders"
+        try:
+            result = render.render_candidate(
+                CANDIDATE_RECORD, str(source), SYNTHETIC_SEGMENTS,
+            )
+        finally:
+            render.RENDERS_DIR = orig_dir
         assert result is not None, "render_candidate returned None"
         assert "render_path" in result, "Missing render_path"
         assert "ass_path" in result, "Missing ass_path"
@@ -394,6 +399,109 @@ def test_render_candidate_full():
         assert Path(result["ass_path"]).exists(), "ASS file should exist"
         assert result["candidate_id"] == "test_cand_01", "Wrong candidate_id"
 
+    print("  PASS")
+    return True
+
+
+# ── Approval gate tests ───────────────────────────────────────────────
+
+def _gate_case(**overrides):
+    cand = dict(CANDIDATE_RECORD)
+    cand.update(overrides)
+    return cand
+
+
+def test_gate_refuses_unapproved_statuses():
+    """pending / rejected / deferred / missing status are never renderable."""
+    for status in ("pending", "rejected", "deferred"):
+        ok, reason = clip.check_renderable(_gate_case(review_status=status))
+        assert not ok, f"'{status}' must be refused"
+        assert status in reason
+    cand = _gate_case()
+    del cand["review_status"]
+    ok, _ = clip.check_renderable(cand)
+    assert not ok, "missing review_status must be refused"
+    print("  PASS")
+    return True
+
+
+def test_gate_refuses_unverified_rights():
+    """An approved candidate with unverified rights is refused."""
+    ok, reason = clip.check_renderable(
+        _gate_case(rights={"category": "unknown", "verified": False}))
+    assert not ok and "rights" in reason
+    ok, _ = clip.check_renderable(_gate_case(rights={}))
+    assert not ok, "missing rights must be refused"
+    print("  PASS")
+    return True
+
+
+def test_gate_allows_approved_verified():
+    ok, reason = clip.check_renderable(_gate_case())
+    assert ok, reason
+    print("  PASS")
+    return True
+
+
+def test_render_candidate_refuses_unapproved():
+    """render_candidate and extract_candidate_clip refuse and write nothing."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        source = Path(tmpdir) / "clip.mp4"
+        if not _generate_test_video(source, duration=20):
+            print("  SKIP (ffmpeg not available)")
+            return True
+        orig_dir = render.RENDERS_DIR
+        render.RENDERS_DIR = Path(tmpdir) / "renders"
+        try:
+            for bad in (_gate_case(review_status="pending"),
+                        _gate_case(review_status="rejected"),
+                        _gate_case(review_status="deferred"),
+                        _gate_case(rights={"verified": False})):
+                assert render.render_candidate(bad, str(source), SYNTHETIC_SEGMENTS) is None
+                assert clip.extract_candidate_clip(bad, source_dir=tmpdir) is None
+        finally:
+            render.RENDERS_DIR = orig_dir
+        assert not (Path(tmpdir) / "renders").exists() or \
+            not list((Path(tmpdir) / "renders").iterdir()), "nothing may be written"
+    print("  PASS")
+    return True
+
+
+def test_render_approved_only_renders_approved():
+    """render_approved reads status from disk and renders only approved ones."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        (tmp / "sources").mkdir()
+        (tmp / "transcripts").mkdir()
+        if not _generate_test_video(tmp / "sources" / "vid.mp4", duration=30):
+            print("  SKIP (ffmpeg not available)")
+            return True
+        (tmp / "transcripts" / "vid.meta.json").write_text(
+            json.dumps({"segments": SYNTHETIC_SEGMENTS}))
+
+        def cand(cid, status):
+            return _gate_case(candidate_id=cid, review_status=status,
+                              source_filename="vid.mp4", start=2.0, end=20.0)
+        cands_file = tmp / "vid_candidates.json"
+        cands_file.write_text(json.dumps({"candidates": [
+            cand("c_ok", "approved"), cand("c_pend", "pending"),
+            cand("c_rej", "rejected"), cand("c_def", "deferred")]}))
+
+        orig_r, orig_c = render.RENDERS_DIR, clip.CLIPS_DIR
+        render.RENDERS_DIR = tmp / "renders"
+        clip.CLIPS_DIR = tmp / "clips"
+        render.RENDERS_DIR.mkdir()
+        clip.CLIPS_DIR.mkdir()
+        try:
+            results = render.render_approved(
+                cands_file, source_dir=tmp / "sources",
+                transcripts_dir=tmp / "transcripts")
+        finally:
+            render.RENDERS_DIR, clip.CLIPS_DIR = orig_r, orig_c
+
+        assert [r["candidate_id"] for r in results] == ["c_ok"], results
+        mp4s = sorted(p.name for p in (tmp / "renders").glob("*.mp4"))
+        assert mp4s == ["c_ok_short.mp4"], f"only approved rendered: {mp4s}"
     print("  PASS")
     return True
 
@@ -489,6 +597,13 @@ if __name__ == "__main__":
     run_test("Render Short with ASS captions", test_render_short_with_captions)
     run_test("Render missing clip", test_render_short_missing_clip)
     run_test("render_candidate full pipeline", test_render_candidate_full)
+
+    # Approval gate tests
+    run_test("Gate refuses unapproved statuses", test_gate_refuses_unapproved_statuses)
+    run_test("Gate refuses unverified rights", test_gate_refuses_unverified_rights)
+    run_test("Gate allows approved + verified", test_gate_allows_approved_verified)
+    run_test("render_candidate refuses unapproved", test_render_candidate_refuses_unapproved)
+    run_test("render_approved renders approved only", test_render_approved_only_renders_approved)
 
     # Integration tests
     run_test("End-to-end clip to Short", test_end_to_end_clip_to_short)

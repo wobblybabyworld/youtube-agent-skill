@@ -107,25 +107,41 @@ def extract_clip(source_path, start, end, output_path=None, candidate_id=None,
     return output_path
 
 
+def check_renderable(candidate):
+    """Production gate. Returns (ok, reason).
+
+    A candidate may be clipped or rendered only if a human approved it AND
+    its source rights are verified. Enforced here so no caller can bypass it.
+    """
+    cid = candidate.get("candidate_id", "unknown")
+    status = candidate.get("review_status", "pending")
+    if status != "approved":
+        return False, f"candidate {cid} is '{status}', not approved by a human"
+    if not candidate.get("rights", {}).get("verified", False):
+        return False, f"candidate {cid} has unverified source rights"
+    return True, ""
+
+
 def extract_candidate_clip(candidate, source_dir=None):
-    """Extract a clip for a candidate record.
+    """Extract a clip for an approved, rights-verified candidate.
 
     Looks up the source file from candidate['source_filename'] in the
     sources directory.
 
     Returns:
-        Path to clip, or None on failure.
+        Path to clip, or None if refused or on failure.
     """
+    ok, reason = check_renderable(candidate)
+    if not ok:
+        print(f"Refused: {reason}", file=sys.stderr)
+        return None
+
     source_dir = Path(source_dir) if source_dir else SOURCES_DIR
     source_file = source_dir / candidate["source_filename"]
 
     if not source_file.exists():
         print(f"Error: Source file not found: {source_file}", file=sys.stderr)
         return None
-
-    if not candidate.get("rights", {}).get("verified", False):
-        print(f"Warning: Rights not verified for {candidate['source_filename']} — "
-              "clip extracted but not production-ready", file=sys.stderr)
 
     return extract_clip(
         source_file,

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""AI Shorts Factory pipeline — Stage 1 + Stage 2.
+"""AI Shorts Factory pipeline — Stage 1 + Stage 2 + Stage 3.
 
 Stage 1: ingest, transcribe, detect scenes.
 Stage 2: detect candidate moments, score, extract, allocate.
+Stage 3: clip extraction, ASS captions, 9:16 rendering.
 """
 
 import argparse
@@ -18,12 +19,16 @@ import transcribe
 import scenes
 import candidates as cand_mod
 import allocate
+import clip
+import captions
+import render
 
 
 def process(source, rights="own_recording", rights_notes="",
             model_size="base", language=None, skip_scenes=False,
-            skip_stage2=False, batch_size=5):
-    """Full pipeline: ingest -> transcribe -> scenes -> detect -> score -> allocate."""
+            skip_stage2=False, skip_stage3=False, batch_size=5,
+            render_approved_only=True):
+    """Full pipeline: ingest -> transcribe -> scenes -> detect -> score -> allocate -> render."""
     print("=" * 60)
     print("  Unhinged Planet — AI Shorts Factory")
     print("=" * 60)
@@ -120,6 +125,60 @@ def process(source, rights="own_recording", rights_notes="",
     batch_result = allocate.allocate_batch(extracted, batch_size=batch_size)
     allocate.report(batch_result)
 
+    result["candidates"] = extracted
+    result["candidates_path"] = str(saved_path)
+    result["batch"] = batch_result
+
+    if skip_stage3:
+        print("\n" + "=" * 60)
+        print("  Stage 2 Complete — Stage 3 skipped")
+        print("=" * 60)
+        print(f"  Source:       {entry['filename']}")
+        print(f"  Candidates:   {len(extracted)}")
+        print(f"  Saved to:     {saved_path}")
+        print(f"\n  Next: python3 src/review.py {saved_path}")
+        return result
+
+    # ── Stage 3 ────────────────────────────────────────────────────────
+
+    to_render = extracted
+    if render_approved_only:
+        approved = [c for c in extracted if c.get("review_status") == "approved"]
+        if approved:
+            to_render = approved
+            print(f"\n--- Stage 3: Rendering {len(approved)} approved candidates ---")
+        else:
+            print(f"\n--- Stage 3: No approved candidates — rendering top {min(batch_size, len(extracted))} by score ---")
+            to_render = sorted(extracted, key=lambda c: c["total_score"], reverse=True)[:batch_size]
+
+    transcript_segments = trans_meta.get("segments", [])
+    renders = []
+
+    for i, cand in enumerate(to_render):
+        cid = cand.get("candidate_id", "unknown")
+        print(f"\n  [{i+1}/{len(to_render)}] Rendering {cid} "
+              f"({cand['start']:.1f}s-{cand['end']:.1f}s, score {cand['total_score']})")
+
+        # Step 6: Extract clip
+        clip_path = clip.extract_clip(
+            video_path, start=cand["start"], end=cand["end"],
+            candidate_id=cid,
+        )
+        if not clip_path:
+            print(f"    Skipped: clip extraction failed")
+            continue
+
+        # Step 7: Generate ASS + render 9:16
+        render_result = render.render_candidate(
+            cand, clip_path, transcript_segments,
+        )
+        if render_result:
+            renders.append(render_result)
+        else:
+            print(f"    Skipped: render failed")
+
+    result["renders"] = renders
+
     # Final summary
     print("\n" + "=" * 60)
     print("  Pipeline Complete")
@@ -130,12 +189,11 @@ def process(source, rights="own_recording", rights_notes="",
     poss = sum(1 for c in extracted if c["priority"] == "possible")
     low = sum(1 for c in extracted if c["priority"] == "low")
     print(f"  Priority:     {high} high, {poss} possible, {low} low")
-    print(f"  Saved to:     {saved_path}")
-    print(f"\n  Next: python3 src/review.py {saved_path}")
+    print(f"  Rendered:     {len(renders)} Shorts")
+    for r in renders:
+        print(f"    - {r['render_path']}")
+    print(f"  Candidates:   {saved_path}")
 
-    result["candidates"] = extracted
-    result["candidates_path"] = str(saved_path)
-    result["batch"] = batch_result
     return result
 
 
@@ -154,6 +212,10 @@ def main():
                         help="Skip scene detection step")
     parser.add_argument("--skip-stage2", action="store_true",
                         help="Run Stage 1 only (ingest, transcribe, scenes)")
+    parser.add_argument("--skip-stage3", action="store_true",
+                        help="Skip rendering (Stage 1 + Stage 2 only)")
+    parser.add_argument("--render-all", action="store_true",
+                        help="Render all candidates, not just approved ones")
     parser.add_argument("--batch-size", type=int, default=5,
                         help="Number of candidates per batch (default: 5)")
     args = parser.parse_args()
@@ -162,7 +224,8 @@ def main():
         args.source, rights=args.rights, rights_notes=args.rights_notes,
         model_size=args.model, language=args.language,
         skip_scenes=args.skip_scenes, skip_stage2=args.skip_stage2,
-        batch_size=args.batch_size,
+        skip_stage3=args.skip_stage3, batch_size=args.batch_size,
+        render_approved_only=not args.render_all,
     )
     if not result:
         sys.exit(1)

@@ -4,6 +4,7 @@ Modular AI-powered YouTube Shorts production system for **Unhinged Planet** (@un
 
 - **Stage 1**: Video ingestion, transcription and scene detection.
 - **Stage 2**: AI content discovery — candidate detection, scoring, allocation and human review.
+- **Stage 3**: 9:16 rendering — clip extraction, ASS captions and vertical Short encoding.
 
 ## Content strategy
 
@@ -52,23 +53,27 @@ ai-shorts-factory/
 │   ├── candidates.py       Candidate extraction and metadata
 │   ├── allocate.py         70/30 content allocation engine
 │   ├── review.py           Human review CLI
-│   └── pipeline.py         Orchestrates Stage 1 + Stage 2
+│   ├── clip.py             Clip extraction from source video
+│   ├── captions.py         SRT-to-ASS caption generation
+│   ├── render.py           9:16 crop, caption burn-in and encoding
+│   └── pipeline.py         Orchestrates Stage 1 + Stage 2 + Stage 3
 ├── tests/
 │   ├── test_stage1.py      Stage 1 test suite (7 tests)
-│   └── test_stage2.py      Stage 2 test suite (19 tests)
+│   ├── test_stage2.py      Stage 2 test suite (19 tests)
+│   └── test_stage3.py      Stage 3 test suite (20 tests)
 ├── sources/                Ingested video files
 ├── transcripts/            SRT files and transcript metadata
 ├── metadata/               Registry, ffprobe data, scene data
 ├── candidates/             Candidate clip JSONs
-├── renders/                (Stage 3) Final rendered Shorts
-├── clips/                  (Stage 3) Extracted clips
+├── renders/                Final rendered Shorts and ASS files
+├── clips/                  Extracted source clips
 └── logs/
 ```
 
 ## Full pipeline
 
 ```bash
-# Process an authorised video — runs Stage 1 + Stage 2
+# Full pipeline — Stage 1 + Stage 2 + Stage 3
 python3 src/pipeline.py /path/to/video.mp4 --rights authorized_download
 
 # Process licensed footage
@@ -79,6 +84,12 @@ python3 src/pipeline.py "https://youtube.com/watch?v=XXXX" --rights authorized_d
 
 # Stage 1 only (ingest, transcribe, scenes — no candidate detection)
 python3 src/pipeline.py /path/to/video.mp4 --skip-stage2
+
+# Stage 1 + Stage 2 only (no rendering)
+python3 src/pipeline.py /path/to/video.mp4 --skip-stage3
+
+# Render all candidates (not just approved ones)
+python3 src/pipeline.py /path/to/video.mp4 --render-all
 
 # Custom batch size
 python3 src/pipeline.py /path/to/video.mp4 --batch-size 10
@@ -114,6 +125,36 @@ python3 src/review.py candidates/video_candidates.json --list --status pending
 python3 src/review.py candidates/video_candidates.json --approved-only
 ```
 
+## Stage 3 commands
+
+### Clip extraction
+
+```bash
+# Extract a clip from a source video
+python3 src/clip.py sources/video.mp4 --start 15.0 --end 42.0
+
+# Fast extraction using stream copy (keyframe-aligned)
+python3 src/clip.py sources/video.mp4 --start 15.0 --end 42.0 --stream-copy
+```
+
+### Caption generation
+
+```bash
+# Generate ASS captions from an SRT file for a clip range
+python3 src/captions.py transcripts/video.srt --output renders/clip.ass \
+    --clip-start 15.0 --clip-end 42.0
+```
+
+### Rendering
+
+```bash
+# Render a 9:16 Short from a clip (no captions)
+python3 src/render.py clips/video_clip.mp4
+
+# Render with ASS captions burned in
+python3 src/render.py clips/video_clip.mp4 --ass renders/clip.ass
+```
+
 ### Individual Stage 1 components
 
 ```bash
@@ -135,6 +176,9 @@ python3 tests/test_stage1.py
 
 # Stage 2 tests (no external dependencies — uses synthetic data)
 python3 tests/test_stage2.py
+
+# Stage 3 tests (requires ffmpeg — uses synthetic test videos)
+python3 tests/test_stage3.py
 ```
 
 ## Scoring engine
@@ -210,8 +254,29 @@ independently and combined with content signals during scoring.
 - **No auto-publish**: Nothing uploads to YouTube. All output requires human review.
 - **Network**: Model downloads need huggingface.co access.
 
+## Rendering pipeline
+
+Stage 3 takes approved candidates from Stage 2 and produces upload-ready
+Shorts:
+
+1. **Clip extraction** — FFmpeg cuts the source video at the candidate's
+   timestamps with optional padding. Re-encodes by default for frame-accurate
+   cuts; `--stream-copy` uses keyframe-aligned fast copy.
+
+2. **ASS captions** — Transcript segments are filtered to the clip range,
+   rebased to clip time, chunked into subtitle groups (default 6 words each)
+   and styled from `config/render.json`. Supports line wrapping, bold, outline
+   and shadow.
+
+3. **9:16 rendering** — The clip is centre-cropped to 1080x1920 and ASS
+   captions are burned in. Output uses H.264/AAC in MP4 at the quality
+   settings in `config/render.json`.
+
+By default only approved candidates are rendered. If none are approved the
+pipeline renders the top N by score (batch size). Use `--render-all` to render
+every candidate.
+
 ## What comes next
 
-- Stage 3: 9:16 rendering with ASS captions
 - Stage 4: Title, description and hashtag generation
 - Stage 5: Batch processing for 3–5 Shorts per day

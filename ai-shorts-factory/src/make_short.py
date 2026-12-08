@@ -27,6 +27,8 @@ import captions
 import render
 import skit
 
+QUALITY = {"video_crf": 10, "video_preset": "slow"}
+
 CAPTION_STYLE = {
     "font": "Inter",
     "font_size": 88,
@@ -57,12 +59,21 @@ def verify(mp4_path):
         capture_output=True, text=True).stderr
     mean = next((float(l.split("mean_volume:")[1].split()[0]) for l in vol.splitlines()
                  if "mean_volume:" in l), None)
+    ebur = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(mp4_path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"],
+        capture_output=True, text=True).stderr
+    tail = ebur[ebur.rfind("Summary:"):]
+    lufs = next((float(l.split("I:")[1].split()[0]) for l in tail.splitlines() if l.strip().startswith("I:")), None)
+    tp = next((float(l.split("Peak:")[1].split()[0]) for l in tail.splitlines() if l.strip().startswith("Peak:")), None)
     res = {
         "resolution": f"{v['width']}x{v['height']}",
         "video_codec": v["codec_name"],
         "audio_codec": a["codec_name"] if a else None,
         "duration_seconds": round(dur, 2),
         "audio_mean_volume_db": mean,
+        "integrated_lufs": lufs,
+        "true_peak_dbtp": tp,
+        "video_bitrate_kbps": round(int(v.get("bit_rate", 0)) / 1000),
         "size_mb": round(Path(mp4_path).stat().st_size / 1048576, 2),
     }
     problems = []
@@ -76,6 +87,8 @@ def verify(mp4_path):
         problems.append("audio is silent or missing")
     if not 15 <= dur <= 40:
         problems.append(f"duration {dur:.1f}s outside 15-40s")
+    if tp is None or tp > -1.0:
+        problems.append(f"true peak {tp} dBTP is above -1.0 dBTP")
     if problems:
         raise RuntimeError("verification failed: " + "; ".join(problems))
     return res
@@ -95,14 +108,14 @@ def make(script_path, out_dir=None, fps=None):
         wav = audio_synth.build(script, tmp / "audio.wav")
 
         print(f"[2/4] Rendering animation ({script['duration']}s @ {script.get('fps', 30)}fps) ...")
-        base = skit.render_video(script, tmp / "skit.mp4", audio_path=wav)
+        base = skit.render_video(script, tmp / "skit.mp4", audio_path=wav, crf=QUALITY["video_crf"])
 
         print("[3/4] Adding captions and final 9:16 encode (Stage 3) ...")
         ass = captions.generate_ass(
             script["captions"], output_path=tmp / "captions.ass",
             config_overrides=CAPTION_STYLE)
         final = out_dir / f"{sid}_short.mp4"
-        if not render.render_short(base, ass_path=ass, output_path=final):
+        if not render.render_short(base, ass_path=ass, output_path=final, config_overrides=QUALITY):
             raise RuntimeError("Stage 3 render failed")
 
     print("[4/4] Verifying and writing metadata ...")

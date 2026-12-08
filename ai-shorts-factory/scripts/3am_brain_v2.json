@@ -1,0 +1,186 @@
+{
+  "id": "3am_brain_v2",
+  "lane": "relatable_humour",
+  "duration": 20.5,
+  "fps": 30,
+  "contact": {
+    "name": "My Brain",
+    "initial": "B"
+  },
+  "clock": [
+    {
+      "t": 0.0,
+      "minutes": 187
+    },
+    {
+      "t": 8.99,
+      "minutes": 187
+    },
+    {
+      "t": 9.0,
+      "minutes": 227
+    },
+    {
+      "t": 12.0,
+      "minutes": 227
+    },
+    {
+      "t": 13.2,
+      "minutes": 360
+    }
+  ],
+  "clock_flash": [
+    {
+      "t": 9.0,
+      "dur": 0.6
+    }
+  ],
+  "dawn": {
+    "from": 12.0,
+    "to": 13.4
+  },
+  "alarm": {
+    "from": 13.2,
+    "to": 14.4
+  },
+  "shake": {
+    "from": 13.2,
+    "to": 14.4,
+    "amp": 9
+  },
+  "messages": [
+    {
+      "side": "them",
+      "text": "you up? we need to talk about 2014",
+      "t": 0.0,
+      "instant": true
+    },
+    {
+      "side": "me",
+      "text": "no",
+      "t": 1.0,
+      "typing_from": 0.35
+    },
+    {
+      "side": "them",
+      "text": "you know what you did",
+      "t": 2.1,
+      "typing_from": 1.3
+    },
+    {
+      "side": "me",
+      "text": "i literally don't",
+      "t": 3.1,
+      "typing_from": 2.4
+    },
+    {
+      "side": "them",
+      "text": "i have the full footage. in 4K",
+      "t": 4.2,
+      "typing_from": 3.4
+    },
+    {
+      "side": "me",
+      "text": "please stop",
+      "t": 5.2,
+      "typing_from": 4.5
+    },
+    {
+      "side": "them",
+      "text": "also you never replied to that text from last Tuesday",
+      "t": 6.5,
+      "typing_from": 5.5
+    },
+    {
+      "side": "me",
+      "text": "i hate it here",
+      "t": 7.8,
+      "typing_from": 7.0
+    },
+    {
+      "side": "them",
+      "text": "it's 3:47. you wake up at 6",
+      "t": 9.0,
+      "typing_from": 8.2
+    },
+    {
+      "side": "me",
+      "text": "i know",
+      "t": 10.4,
+      "typing_from": 9.8
+    },
+    {
+      "side": "them",
+      "text": "ok. sleep now. goodnight",
+      "t": 11.6,
+      "typing_from": 10.8
+    },
+    {
+      "side": "them",
+      "text": "good morning!! so, 2014...",
+      "t": 14.7,
+      "typing_from": 13.9
+    },
+    {
+      "side": "me",
+      "text": "no",
+      "t": 16.1,
+      "typing_from": 15.4
+    }
+  ],
+  "trailing_typing": {
+    "from": 17.0
+  },
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.8,
+      "text": "POV: it's 3 AM and you have work at 8"
+    },
+    {
+      "start": 17.0,
+      "end": 20.5,
+      "text": "Every. Single. Night."
+    }
+  ],
+  "audio": {
+    "bpm": 76,
+    "minor": [
+      "Am",
+      "F",
+      "C",
+      "G"
+    ],
+    "major": [
+      "C",
+      "G",
+      "Am",
+      "F"
+    ],
+    "switch_at": 13.2,
+    "whoosh": {
+      "from": 12.0,
+      "to": 13.2
+    },
+    "sting_at": 16.3
+  },
+  "metadata": {
+    "title": "POV: your brain at 3 AM won't let 2014 go #shorts",
+    "description": "It's 3 AM, you have work at 8, and your brain wants to talk about 2014. Again.\n\nTell me your brain does this too.\n\nOriginal animated skit by Unhinged Planet. All visuals, music and sound effects are generated from scratch.",
+    "hashtags": [
+      "#shorts",
+      "#relatable",
+      "#funny",
+      "#3am",
+      "#overthinking",
+      "#cantsleep",
+      "#brain",
+      "#comedy"
+    ]
+  },
+  "push_in": {
+    "from": 16.9,
+    "to": 20.5,
+    "scale": 0.03
+  }
+}

@@ -61,13 +61,14 @@ ai-shorts-factory/
 │   ├── pipeline.py         Orchestrates Stage 1 + Stage 2 (never renders)
 │   ├── skit.py             Original animated chat-skit renderer
 │   ├── audio_synth.py      Original music + SFX synthesis
-│   └── make_short.py       Script -> finished Short with metadata
+│   ├── make_short.py       Script -> finished Short with metadata
+│   └── qc.py               Automated quality control for finished Shorts
 ├── scripts/                Original skit scripts (JSON)
 ├── tests/
 │   ├── test_stage1.py      Stage 1 test suite (7 tests)
 │   ├── test_stage2.py      Stage 2 test suite (19 tests)
 │   ├── test_stage3.py      Stage 3 test suite (25 tests)
-│   └── test_original.py    Original-content workflow tests (5 tests)
+│   └── test_original.py    Original-content workflow tests (10 tests)
 ├── sources/                Ingested video files
 ├── transcripts/            SRT files and transcript metadata
 ├── metadata/               Registry, ffprobe data, scene data
@@ -94,6 +95,17 @@ python3 src/make_short.py scripts/3am_brain.json
 | Visuals | `skit.py` | Animated chat-skit drawn frame by frame in Pillow, piped to FFmpeg |
 | Captions + encode | `captions.py`, `render.py` | Stage 3, unchanged |
 | Output | `make_short.py` | Verifies the MP4 (1080x1920, h264/aac, not silent, 15-40s) and writes metadata |
+
+Second script, `scripts/3am_brain_v2.json`, is the quality-controlled revision (frame-0 hook, held clock,
+callback ending, softer audio, higher bitrate). Run automated QC on any finished Short (read-only):
+
+```bash
+python3 src/qc.py renders/3am_brain_v2_short.mp4 scripts/3am_brain_v2.json --json-out renders/3am_brain_v2_qc.json
+```
+
+QC checks format, duration, bitrate, loudness and true peak (<= -1 dBTP), SFX balance (measured on separate
+music/SFX stems), dead air, frame-0 content, clock hold, caption spoilers, safe areas and an originality scan.
+Whether it is actually funny or looks good still needs human eyes.
 
 Nothing is published. Output is `pending_review` / `approved_by_human: false`; you watch it and
 upload it yourself. The Stage 2/3 approval gate still applies to any discovered/third-party

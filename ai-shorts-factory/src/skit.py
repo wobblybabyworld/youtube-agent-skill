@@ -85,6 +85,9 @@ def validate_script(script):
         if m["t"] > dur:
             raise ValueError(f"message {i}: after end of video")
         last_t = m["t"]
+    tt = script.get("trailing_typing")
+    if tt and not (last_t < tt["from"] < dur):
+        raise ValueError("trailing_typing must start after the last message and before the end")
     for i, c in enumerate(script["captions"]):
         if not (0 <= c["start"] < c["end"] <= dur):
             raise ValueError(f"caption {i}: invalid time range")
@@ -155,12 +158,12 @@ def make_bubble(text, side):
     return img.resize((bw // S, bh // S), Image.LANCZOS)
 
 
-def make_typing(t):
+def make_typing(t, side="them"):
     S = 2
     img = Image.new("RGBA", (TYPING_W * S, TYPING_H * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((0, 0, TYPING_W * S - 1, TYPING_H * S - 1),
-                        radius=46 * S, fill=COL_THEM)
+                        radius=46 * S, fill=COL_ME if side == "me" else COL_THEM)
     for i in range(3):
         a = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(2 * math.pi * (t * 1.7 - i * 0.18)))
         c = int(255 * a)
@@ -172,17 +175,18 @@ def make_typing(t):
 
 # ── backgrounds ─────────────────────────────────────────────────────────
 
-def _gradient(top, bottom):
-    col = Image.new("RGB", (1, H))
-    px = col.load()
-    for y in range(H):
-        u = y / (H - 1)
-        px[0, y] = tuple(int(top[i] + (bottom[i] - top[i]) * u) for i in range(3))
-    return col.resize((W, H))
+def _gradient(top, bottom, seed=0):
+    """Vertical gradient with fixed dither noise so 8-bit steps don't band."""
+    import numpy as np
+    u = np.linspace(0, 1, H)[:, None, None]
+    col = np.array(top)[None, None, :] + (np.array(bottom) - np.array(top))[None, None, :] * u
+    col = np.repeat(col, W, axis=1)
+    noise = np.random.default_rng(seed).normal(0, 0.9, col.shape)
+    return Image.fromarray(np.clip(col + noise, 0, 255).astype("uint8"), "RGB")
 
 
 def make_backgrounds():
-    night = _gradient((9, 13, 38), (46, 27, 84))
+    night = _gradient((9, 13, 38), (46, 27, 84), seed=1)
     rng = random.Random(7)
     d = ImageDraw.Draw(night)
     for _ in range(140):
@@ -193,15 +197,41 @@ def make_backgrounds():
     for _ in range(60):
         x, y = rng.randint(0, W), rng.randint(CARD_Y1, H)
         d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(170, 170, 210))
-    moon = Image.new("L", (W, H), 0)
-    md = ImageDraw.Draw(moon)
-    md.ellipse((800, 1540, 900, 1640), fill=255)
-    md.ellipse((830, 1526, 930, 1626), fill=0)
-    night.paste((238, 238, 214), (0, 0), moon)
-    dawn = _gradient((74, 96, 170), (255, 158, 102))
-    d = ImageDraw.Draw(dawn)
-    d.ellipse((770, 1500, 930, 1660), fill=(255, 236, 170))
+    dawn = _gradient((74, 96, 170), (255, 158, 102), seed=2)
     return night, dawn
+
+
+def make_celestials():
+    """Moon and sun as separate RGBA sprites, so crossfading never leaves a ghost disc."""
+    S = 3
+    m = Image.new("L", (130 * S, 130 * S), 0)
+    md = ImageDraw.Draw(m)
+    md.ellipse((15 * S, 15 * S, 115 * S, 115 * S), fill=255)
+    md.ellipse((38 * S, 2 * S, 138 * S, 102 * S), fill=0)
+    m = m.resize((130, 130), Image.LANCZOS)
+    moon = Image.new("RGBA", (130, 130), (238, 238, 214, 0))
+    moon.putalpha(m)
+
+    from PIL import ImageFilter
+    glow = Image.new("L", (320, 320), 0)
+    ImageDraw.Draw(glow).ellipse((60, 60, 260, 260), fill=110)
+    glow = glow.filter(ImageFilter.GaussianBlur(26))
+    disc = Image.new("L", (320, 320), 0)
+    ImageDraw.Draw(disc).ellipse((82, 82, 238, 238), fill=255)
+    sun = Image.new("RGBA", (320, 320), (255, 214, 140, 0))
+    sun.putalpha(glow)
+    core = Image.new("RGBA", (320, 320), (255, 238, 176, 0))
+    core.putalpha(disc)
+    sun.alpha_composite(core)
+    return moon, sun
+
+
+def _blit(frame, sprite, cx, cy, alpha):
+    if alpha <= 0.01:
+        return
+    sp = sprite.copy()
+    sp.putalpha(sprite.getchannel("A").point(lambda v: int(v * min(1.0, alpha))))
+    frame.alpha_composite(sp, (int(cx - sprite.width / 2), int(cy - sprite.height / 2)))
 
 
 def _card_base(script):
@@ -240,6 +270,13 @@ class Skit:
             self.tops.append(y)
             y += sp.height + GAP
             prev = m["side"]
+        self.trail = script.get("trailing_typing")
+        self.trail_top = y + (10 if prev and prev != "them" else 0)
+        self.moon, self.sun = make_celestials()
+        rng = random.Random(11)
+        self.stars = [(rng.randint(20, W - 20),
+                       rng.randint(30, CARD_Y0 - 60) if rng.random() < 0.7 else rng.randint(CARD_Y1 + 20, H - 40),
+                       rng.choice((2, 2, 3)), rng.random()) for _ in range(30)]
         self.scroll_events = self._scroll_events()
         self.font_clock = _font(FONTS_BOLD, 40)
         self._bg_cache = {}
@@ -250,6 +287,8 @@ class Skit:
             if m.get("typing_from") is not None:
                 ev.append((m["typing_from"], top + TYPING_H))
             ev.append((m["t"], top + sp.height))
+        if self.trail:
+            ev.append((self.trail["from"], self.trail_top + TYPING_H))
         out, prev = [], 0.0
         for t, bottom in sorted(ev):
             target = max(0.0, bottom + 20 - AREA_H)
@@ -281,6 +320,9 @@ class Skit:
         h24, mm = (m // 60) % 24, m % 60
         h12 = h24 % 12 or 12
         return f"{h12}:{mm:02d} {'AM' if h24 < 12 else 'PM'}"
+
+    def clock_flash(self, t):
+        return any(f["t"] <= t < f["t"] + f.get("dur", 0.5) for f in self.s.get("clock_flash", []))
 
     def dawn_amount(self, t):
         d = self.s.get("dawn")
@@ -325,10 +367,25 @@ class Skit:
 
     def render_frame(self, idx):
         t = idx / self.fps
+        dawn = self.dawn_amount(t)
         frame = self.background(t).copy().convert("RGBA")
+
+        if dawn < 1:
+            sd = ImageDraw.Draw(frame, "RGBA")
+            for x, y, r, ph in self.stars:
+                a = (0.35 + 0.65 * (0.5 + 0.5 * math.sin(2 * math.pi * (t * 0.6 + ph)))) * (1 - dawn)
+                sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 235, int(255 * a)))
+        bob = 5 * math.sin(2 * math.pi * t / 4.0)
+        mf = _clamp(dawn / 0.45)
+        sf = _clamp((dawn - 0.55) / 0.45)
+        _blit(frame, self.moon, 850, 1520 + bob + 110 * mf, 1 - mf)
+        _blit(frame, self.sun, 850, 1520 + bob + 130 * (1 - _ease_out_cubic(sf)), sf)
+
         card = self.card_base.copy()
         d = ImageDraw.Draw(card)
         clock_col = (255, 255, 255, 255)
+        if self.clock_flash(t):
+            clock_col = (255, 214, 64, 255)
         if self.alarm_active(t) and int(t * 4) % 2 == 0:
             clock_col = (255, 90, 90, 255)
         d.text((CARD_W - 44, 76), self.clock_text(t), font=self.font_clock,
@@ -340,21 +397,37 @@ class Skit:
             tf = m.get("typing_from")
             y_bottom_msg = top - scroll + sp.height
             if tf is not None and tf <= t < m["t"]:
-                self._pop(make_typing(t), t - tf, "them", top - scroll + TYPING_H, layer)
+                self._pop(make_typing(t, m["side"]), t - tf, m["side"], top - scroll + TYPING_H, layer)
             if t >= m["t"]:
                 if y_bottom_msg > -20:
-                    self._pop(sp, t - m["t"], m["side"], y_bottom_msg, layer)
+                    age = 1.0 if m.get("instant") else t - m["t"]
+                    self._pop(sp, age, m["side"], y_bottom_msg, layer)
+        if self.trail and t >= self.trail["from"]:
+            self._pop(make_typing(t), t - self.trail["from"], "them",
+                      self.trail_top - scroll + TYPING_H, layer)
         card.alpha_composite(layer, (0, HEADER_H))
 
+        k = 1.0
+        if t < 0.35:
+            k = 1 + 0.05 * (1 - _ease_out_cubic(t / 0.35))
+        pi = self.s.get("push_in")
+        if pi and t >= pi["from"]:
+            k *= 1 + pi["scale"] * _clamp((t - pi["from"]) / (pi["to"] - pi["from"]))
+        if k != 1.0:
+            cw, ch = int(CARD_W * k), int(CARD_H * k)
+            card = card.resize((cw, ch), Image.BILINEAR)
+            ox, oy = (CARD_W - cw) // 2, (CARD_H - ch) // 2
+        else:
+            ox = oy = 0
         dx, dy = self.shake_offset(t, idx)
-        frame.alpha_composite(card, (CARD_X0 + dx, CARD_Y0 + dy))
+        frame.alpha_composite(card, (CARD_X0 + dx + ox, CARD_Y0 + dy + oy + int(6 * math.sin(2 * math.pi * t / 3.4))))
         return frame.convert("RGB")
 
     def frame_count(self):
         return int(round(self.s["duration"] * self.fps))
 
 
-def render_video(script, out_path, audio_path=None, progress=True):
+def render_video(script, out_path, audio_path=None, progress=True, crf=12):
     """Render all frames and encode to an MP4 (with optional audio). Returns Path."""
     skit = Skit(script)
     out_path = Path(out_path)
@@ -365,7 +438,7 @@ def render_video(script, out_path, audio_path=None, progress=True):
            "-r", str(skit.fps), "-i", "-"]
     if audio_path:
         cmd += ["-i", str(audio_path)]
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p"]
+    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     if audio_path:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-t", f"{script['duration']:.3f}"]
     cmd += [str(out_path)]

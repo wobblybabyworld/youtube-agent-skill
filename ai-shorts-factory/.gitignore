@@ -7,6 +7,7 @@ renders/*
 clips/*
 logs/*
 __pycache__/
+tests/*.mp4
 
 # Keep directory structure
 !sources/.gitkeep

@@ -1,11 +1,13 @@
 {
   "priorities": [
-    "GTA vs real-life situations",
-    "Funny GTA gameplay",
-    "Unexpected gaming moments",
-    "Streamer reactions",
-    "Relatable comedy",
-    "Moments understandable to a global audience"
+    "Everyday life situations and POV comedy",
+    "Socially awkward moments",
+    "Expectations vs reality",
+    "Unexpected reactions",
+    "Globally relatable situations",
+    "Funny GTA gameplay and NPC behaviour",
+    "GTA vs real-life comparisons",
+    "Streamer reactions"
   ],
   "scoring_weights": {
     "hook_strength": 0.25,

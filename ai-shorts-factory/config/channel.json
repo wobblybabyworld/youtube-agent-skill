@@ -2,7 +2,7 @@
   "channel": {
     "name": "Unhinged Planet",
     "handle": "@unhinged_planet",
-    "positioning": "Global gaming, GTA and relatable comedy Shorts"
+    "positioning": "Global relatable humour and GTA entertainment Shorts"
   },
   "format": {
     "orientation": "vertical",
@@ -15,9 +15,15 @@
     "background_music": true
   },
   "content_allocation": {
-    "gta_gaming_humour": 0.50,
-    "livestream_creator_moments": 0.30,
-    "relatable_global_comedy": 0.20
+    "relatable_humour": 0.70,
+    "gta_entertainment": 0.30
+  },
+  "creator_role": {
+    "plays_games": false,
+    "records_gameplay": false,
+    "appears_on_camera": false,
+    "uses_personal_voice": false,
+    "content_style": "caption-led storytelling using licensed and authorised footage"
   },
   "production_target": {
     "shorts_per_day": [3, 5],

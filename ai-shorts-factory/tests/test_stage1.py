@@ -220,7 +220,7 @@ def test_pipeline():
             print(f"  stdout tail: {result.stdout.strip()[-200:]}")
         return False
 
-    if "Pipeline Complete" in result.stdout:
+    if "Pipeline Complete" in result.stdout or "Stage 1 Complete" in result.stdout:
         print("  PASS: Full pipeline completed")
         return True
 

@@ -1,0 +1,31 @@
+{
+  "priorities": [
+    "GTA vs real-life situations",
+    "Funny GTA gameplay",
+    "Unexpected gaming moments",
+    "Streamer reactions",
+    "Relatable comedy",
+    "Moments understandable to a global audience"
+  ],
+  "scoring_weights": {
+    "hook_strength": 0.25,
+    "entertainment": 0.25,
+    "curiosity": 0.20,
+    "relatability": 0.15,
+    "payoff": 0.15
+  },
+  "rules": {
+    "no_invented_dialogue": true,
+    "no_invented_events": true,
+    "no_invented_reactions": true,
+    "preserve_original_context": true,
+    "no_dead_air": true,
+    "no_weak_openings": true,
+    "no_misleading_captions": true,
+    "no_repetitive_clips": true
+  },
+  "hook": {
+    "max_seconds": 2,
+    "must_be_strong": true
+  }
+}

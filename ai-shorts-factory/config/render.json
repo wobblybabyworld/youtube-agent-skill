@@ -1,0 +1,31 @@
+{
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_codec": "libx264",
+    "video_preset": "medium",
+    "video_crf": 18,
+    "audio_codec": "aac",
+    "audio_bitrate": "192k",
+    "pixel_format": "yuv420p",
+    "container": "mp4"
+  },
+  "captions": {
+    "format": "ass",
+    "font": "Arial",
+    "font_size": 48,
+    "primary_color": "&H00FFFFFF",
+    "outline_color": "&H00000000",
+    "outline_width": 3,
+    "shadow_depth": 1,
+    "alignment": 2,
+    "margin_v": 120,
+    "max_chars_per_line": 30,
+    "words_per_subtitle": 6
+  },
+  "crop": {
+    "strategy": "center",
+    "pan_enabled": false
+  }
+}

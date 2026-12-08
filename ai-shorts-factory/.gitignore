@@ -1,0 +1,18 @@
+# Generated data — not tracked
+sources/*
+transcripts/*
+metadata/*
+candidates/*
+renders/*
+clips/*
+logs/*
+__pycache__/
+
+# Keep directory structure
+!sources/.gitkeep
+!transcripts/.gitkeep
+!metadata/.gitkeep
+!candidates/.gitkeep
+!renders/.gitkeep
+!clips/.gitkeep
+!logs/.gitkeep

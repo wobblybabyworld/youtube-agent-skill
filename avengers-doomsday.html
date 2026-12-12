@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avengers: Doomsday — Captain America's Morning</title>
+<meta name="claude:search" content="Cinematic animated short film experience. Avengers Doomsday style apocalypse battle scene followed by a comedy twist where Captain America struggles to wake up for his morning alarm. Two-scene animated story with particle effects, screen shake, and dramatic transitions.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Scene 1: Apocalypse palette */
+  --fire-orange: #ff6a00;
+  --fire-red: #e01b24;
+  --sky-dark: #0a0a12;
+  --smoke: #1a1a2e;
+  --lightning: #7ec8e3;
+  --shield-blue: #1a56db;
+  --shield-red: #c0392b;
+  --star-white: #f1f1f1;
+  /* Scene 2: Morning palette */
+  --morning-warm: #ffeaa7;
+  --morning-sky: #74b9ff;
+  --bedroom-wall: #2d3436;
+  --sheet-white: #dfe6e9;
+  --alarm-red: #ff4757;
+  /* Typography */
+  --font-display: 'Bebas Neue', Impact, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  /* Layout: full-screen cinematic stage */
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: var(--font-body);
+  color: #fff;
+}
+
+#cinema {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Letterbox bars */
+.letterbox {
+  position: absolute;
+  left: 0; right: 0;
+  height: 8%;
+  background: #000;
+  z-index: 100;
+  pointer-events: none;
+}
+.letterbox.top { top: 0; }
+.letterbox.bottom { bottom: 0; }
+
+/* Film grain overlay */
+#grain {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+
+/* Flash overlay */
+#flash {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.05s;
+}
+
+/* Vignette */
+#vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+}
+
+/* Scene containers */
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.scene.active { opacity: 1; }
+
+/* Canvas for particles */
+#particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Scene 1: Apocalypse */
+#scene1 {
+  background: linear-gradient(180deg, #0a0a12 0%, #1a0505 40%, #2a0808 70%, #0a0a12 100%);
+  z-index: 2;
+}
+
+.cityscape {
+  position: absolute;
+  bottom: 8%;
+  left: 0; right: 0;
+  height: 45%;
+  z-index: 3;
+}
+
+.building {
+  position: absolute;
+  bottom: 0;
+  background: #0d0d15;
+  border-radius: 2px 2px 0 0;
+}
+
+.building::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 8px,
+    rgba(255,106,0,0.15) 8px,
+    rgba(255,106,0,0.15) 10px
+  );
+  opacity: 0.6;
+}
+
+.building.burning::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: 20%;
+  width: 60%;
+  height: 30px;
+  background: radial-gradient(ellipse, rgba(255,106,0,0.8) 0%, transparent 70%);
+  animation: flicker 0.3s infinite alternate;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.6; transform: scaleX(0.9); }
+  100% { opacity: 1; transform: scaleX(1.1); }
+}
+
+/* Captain America silhouette */
+.cap-silhouette {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.cap-body {
+  width: 60px;
+  height: 140px;
+  position: relative;
+}
+
+.cap-torso {
+  width: 44px;
+  height: 60px;
+  background: #111;
+  border-radius: 8px 8px 4px 4px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.cap-head {
+  width: 28px;
+  height: 32px;
+  background: #111;
+  border-radius: 50% 50% 40% 40%;
+  margin: 0 auto 2px;
+  position: relative;
+}
+
+.cap-head::after {
+  content: 'A';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--star-white);
+  text-shadow: 0 0 8px var(--shield-blue);
+}
+
+.cap-legs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cap-leg {
+  width: 14px;
+  height: 50px;
+  background: #111;
+  border-radius: 3px;
+}
+
+.cap-shield {
+  position: absolute;
+  right: -30px;
+  top: 15px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--shield-red) 0deg 120deg,
+    var(--star-white) 120deg 180deg,
+    var(--shield-blue) 180deg 240deg,
+    var(--shield-red) 240deg 360deg
+  );
+  box-shadow: 0 0 20px rgba(26,86,219,0.6), 0 0 40px rgba(26,86,219,0.3);
+  animation: shieldGlow 2s ease-in-out infinite alternate;
+}
+
+.cap-shield::after {
+  content: '★';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--star-white);
+}
+
+@keyframes shieldGlow {
+  0% { box-shadow: 0 0 20px rgba(26,86,219,0.4), 0 0 40px rgba(26,86,219,0.2); }
+  100% { box-shadow: 0 0 30px rgba(26,86,219,0.8), 0 0 60px rgba(26,86,219,0.4); }
+}
+
+/* Cinematic text overlays */
+.cine-text {
+  position: absolute;
+  z-index: 50;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  text-align: center;
+  pointer-events: none;
+}
+.cine-text.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.title-epic {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 5rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--star-white);
+  text-shadow: 0 0 40px rgba(255,106,0,0.6), 0 2px 20px rgba(0,0,0,0.8);
+  line-height: 1.1;
+}
+
+.title-sub {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3vw, 2rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--fire-orange);
+  text-shadow: 0 0 20px rgba(255,106,0,0.4);
+  margin-top: 0.5em;
+}
+
+.title-character {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 3.5rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--shield-blue);
+  text-shadow: 0 0 30px rgba(26,86,219,0.6);
+}
+
+/* Explosion effect */
+.explosion {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,50,0.9) 0%, rgba(255,106,0,0.6) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 5;
+  animation: explode 0.8s ease-out forwards;
+}
+
+@keyframes explode {
+  0% { transform: scale(0); opacity: 1; }
+  50% { opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* Screen shake */
+@keyframes shake {
+  0%, 100% { transform: translate(0); }
+  10% { transform: translate(-8px, 4px); }
+  20% { transform: translate(6px, -6px); }
+  30% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -4px); }
+  50% { transform: translate(-2px, 6px); }
+  60% { transform: translate(6px, 2px); }
+  70% { transform: translate(-6px, -2px); }
+  80% { transform: translate(2px, 4px); }
+  90% { transform: translate(-4px, -4px); }
+}
+
+.shaking { animation: shake 0.4s ease-in-out; }
+
+/* Lightning bolt */
+.lightning {
+  position: absolute;
+  top: 8%;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bolt {
+  stroke: var(--lightning);
+  stroke-width: 3;
+  fill: none;
+  filter: drop-shadow(0 0 10px var(--lightning)) drop-shadow(0 0 30px var(--lightning));
+}
+
+/* Scene 2: Bedroom */
+#scene2 {
+  z-index: 2;
+  flex-direction: column;
+}
+
+.bedroom {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bedroom-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1a1a2e 0%, #2d3436 50%, #1e272e 100%);
+}
+
+.window {
+  position: absolute;
+  top: 15%;
+  right: 15%;
+  width: 120px;
+  height: 160px;
+  border: 6px solid #485460;
+  border-radius: 4px;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.window-light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffeaa7 0%, #74b9ff 100%);
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.curtain {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: #636e72;
+}
+.curtain.left { left: 0; transform-origin: left; }
+.curtain.right { right: 0; transform-origin: right; }
+
+/* Bed */
+.bed {
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.mattress {
+  width: 280px;
+  height: 50px;
+  background: #2d3436;
+  border-radius: 8px;
+  border: 2px solid #485460;
+}
+
+.pillow {
+  width: 80px;
+  height: 30px;
+  background: var(--sheet-white);
+  border-radius: 10px;
+  position: absolute;
+  top: -20px;
+  left: 20px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.blanket {
+  position: absolute;
+  top: -15px;
+  left: 60px;
+  width: 210px;
+  height: 55px;
+  background: linear-gradient(90deg, #0984e3, #6c5ce7, #0984e3);
+  border-radius: 6px 6px 4px 4px;
+  z-index: 1;
+}
+
+.blanket-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #c0392b 0px, #c0392b 20px, var(--star-white) 20px, var(--star-white) 25px, #0984e3 25px, #0984e3 45px);
+  border-radius: 6px 6px 0 0;
+}
+
+/* Steve in bed */
+.steve-bed {
+  position: absolute;
+  top: -45px;
+  left: 15px;
+  z-index: 2;
+}
+
+.steve-head-bed {
+  width: 40px;
+  height: 44px;
+  background: #ffeaa7;
+  border-radius: 50%;
+  position: relative;
+  overflow: visible;
+}
+
+.steve-hair {
+  position: absolute;
+  top: -2px;
+  left: 2px;
+  right: 2px;
+  height: 18px;
+  background: #d4a44c;
+  border-radius: 50% 50% 0 0;
+}
+
+.steve-eye {
+  position: absolute;
+  top: 20px;
+  width: 6px;
+  height: 3px;
+  background: #2d3436;
+  border-radius: 50%;
+}
+.steve-eye.left { left: 10px; }
+.steve-eye.right { left: 24px; }
+.steve-eye.closed { height: 1px; }
+
+.steve-mouth {
+  position: absolute;
+  top: 28px;
+  left: 14px;
+  width: 12px;
+  height: 2px;
+  background: #d63031;
+  border-radius: 2px;
+}
+
+/* Alarm clock */
+.alarm-clock {
+  position: absolute;
+  bottom: calc(15% + 40px);
+  left: calc(50% + 120px);
+  z-index: 5;
+}
+
+.clock-body {
+  width: 50px;
+  height: 40px;
+  background: var(--alarm-red);
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clock-face {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.clock-bell {
+  position: absolute;
+  top: -8px;
+  width: 14px;
+  height: 14px;
+  background: var(--alarm-red);
+  border-radius: 50%;
+}
+.clock-bell.left { left: 2px; }
+.clock-bell.right { right: 2px; }
+
+.clock-legs {
+  position: absolute;
+  bottom: -6px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.clock-leg {
+  width: 4px;
+  height: 8px;
+  background: #485460;
+  border-radius: 0 0 2px 2px;
+}
+
+@keyframes alarmRing {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(12deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(8deg); }
+  60% { transform: rotate(-8deg); }
+  75% { transform: rotate(4deg); }
+  90% { transform: rotate(-4deg); }
+}
+
+.ringing { animation: alarmRing 0.3s ease-in-out infinite; }
+
+/* Z's floating */
+.zzz {
+  position: absolute;
+  font-family: var(--font-display);
+  color: rgba(255,255,255,0.4);
+  font-size: 24px;
+  animation: floatZ 3s ease-in-out infinite;
+  z-index: 6;
+}
+
+@keyframes floatZ {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  50% { transform: translateY(-30px) rotate(10deg); opacity: 0.3; }
+  100% { transform: translateY(-60px) rotate(-5deg); opacity: 0; }
+}
+
+/* Comedy text */
+.comedy-text {
+  position: absolute;
+  z-index: 60;
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.comedy-text.show { opacity: 1; }
+
+.thought-bubble {
+  background: rgba(255,255,255,0.95);
+  color: #2d3436;
+  padding: 12px 24px;
+  border-radius: 20px;
+  font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  max-width: 300px;
+}
+
+.thought-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 30px;
+  width: 15px;
+  height: 15px;
+  background: rgba(255,255,255,0.95);
+  border-radius: 50%;
+}
+
+.narrator-text {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  letter-spacing: 0.1em;
+  color: var(--star-white);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+
+/* Shield nightstand detail */
+.shield-nightstand {
+  position: absolute;
+  bottom: calc(15% + 60px);
+  left: calc(50% - 190px);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--shield-red) 0deg 120deg,
+    var(--star-white) 120deg 180deg,
+    var(--shield-blue) 180deg 240deg,
+    var(--shield-red) 240deg 360deg
+  );
+  z-index: 4;
+  opacity: 0.7;
+  transform: rotate(-15deg);
+}
+
+.shield-nightstand::after {
+  content: '★';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--star-white);
+}
+
+/* Phone screen */
+.phone {
+  position: absolute;
+  bottom: calc(15% + 85px);
+  left: calc(50% + 100px);
+  width: 32px;
+  height: 56px;
+  background: #2d3436;
+  border-radius: 6px;
+  border: 2px solid #485460;
+  z-index: 5;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.phone-screen {
+  position: absolute;
+  inset: 3px;
+  background: #0984e3;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7px;
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+/* Avengers poster on wall */
+.poster {
+  position: absolute;
+  top: 20%;
+  left: 15%;
+  width: 60px;
+  height: 80px;
+  background: linear-gradient(135deg, #0984e3, #6c5ce7);
+  border: 2px solid #485460;
+  border-radius: 2px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.7);
+}
+
+/* Play button */
+#playBtn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.8);
+  background: rgba(0,0,0,0.6);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background 0.2s;
+  backdrop-filter: blur(4px);
+}
+
+#playBtn:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: rgba(26,86,219,0.6);
+}
+
+#playBtn::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 14px 0 14px 24px;
+  border-color: transparent transparent transparent #fff;
+  margin-left: 4px;
+}
+
+#playBtn span {
+  position: absolute;
+  bottom: -32px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.7);
+  white-space: nowrap;
+}
+
+/* Replay button */
+#replayBtn {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: 12px 32px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: #fff;
+  background: rgba(26,86,219,0.6);
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s, background 0.2s;
+  backdrop-filter: blur(4px);
+}
+
+#replayBtn:hover { background: rgba(26,86,219,0.8); }
+#replayBtn.show { opacity: 1; pointer-events: all; }
+
+/* Credits */
+.credits {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+.credits.show { opacity: 1; }
+
+.credits-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  letter-spacing: 0.15em;
+  color: var(--star-white);
+  margin-bottom: 8px;
+}
+
+.credits-sub {
+  font-family: var(--font-body);
+  font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.05em;
+}
+
+/* Progress bar */
+#progress {
+  position: absolute;
+  bottom: 7.5%;
+  left: 5%;
+  right: 5%;
+  height: 3px;
+  background: rgba(255,255,255,0.15);
+  z-index: 110;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: var(--shield-blue);
+  border-radius: 2px;
+  transition: width 0.3s linear;
+}
+</style>
+</head>
+<body>
+<div id="cinema">
+  <div class="letterbox top"></div>
+  <div class="letterbox bottom"></div>
+  <canvas id="grain"></canvas>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+
+  <!-- Scene 1: Apocalypse -->
+  <div id="scene1" class="scene">
+    <canvas id="particles"></canvas>
+    <div class="cityscape" id="cityscape"></div>
+    <div class="cap-silhouette" id="capSilhouette">
+      <div class="cap-body">
+        <div class="cap-head"><div class="cap-hair"></div></div>
+        <div class="cap-torso">
+          <div class="cap-shield"></div>
+        </div>
+        <div class="cap-legs">
+          <div class="cap-leg"></div>
+          <div class="cap-leg"></div>
+        </div>
+      </div>
+    </div>
+    <svg class="lightning" id="lightning1" width="200" height="400" style="left: 20%;">
+      <polyline class="bolt" points="100,0 90,80 120,90 80,180 110,190 70,300 100,310 60,400"/>
+    </svg>
+    <svg class="lightning" id="lightning2" width="200" height="400" style="right: 15%;">
+      <polyline class="bolt" points="80,0 100,70 70,85 110,170 80,185 120,280 90,300 130,400"/>
+    </svg>
+  </div>
+
+  <!-- Scene 2: Bedroom -->
+  <div id="scene2" class="scene">
+    <div class="bedroom">
+      <div class="bedroom-bg"></div>
+      <div class="poster">AVENGERS</div>
+      <div class="window" id="window">
+        <div class="window-light" id="windowLight"></div>
+        <div class="curtain left"></div>
+        <div class="curtain right"></div>
+      </div>
+      <div class="shield-nightstand"></div>
+      <div class="phone" id="phone">
+        <div class="phone-screen">S.H.I.E.L.D.</div>
+      </div>
+      <div class="alarm-clock" id="alarmClock">
+        <div class="clock-bell left"></div>
+        <div class="clock-bell right"></div>
+        <div class="clock-body">
+          <div class="clock-face" id="clockFace">6:00</div>
+        </div>
+        <div class="clock-legs">
+          <div class="clock-leg"></div>
+          <div class="clock-leg"></div>
+        </div>
+      </div>
+      <div class="bed" id="bed">
+        <div class="pillow"></div>
+        <div class="blanket">
+          <div class="blanket-stripe"></div>
+        </div>
+        <div class="steve-bed" id="steveBed">
+          <div class="steve-head-bed" id="steveHead">
+            <div class="steve-hair"></div>
+            <div class="steve-eye left closed" id="eyeL"></div>
+            <div class="steve-eye right closed" id="eyeR"></div>
+            <div class="steve-mouth" id="steveMouth"></div>
+          </div>
+        </div>
+        <div class="mattress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cinematic text overlays -->
+  <div class="cine-text" id="text1" style="top: 30%;">
+    <div class="title-epic">THE END<br>OF EVERYTHING</div>
+    <div class="title-sub">Earth's Final Hour</div>
+  </div>
+
+  <div class="cine-text" id="text2" style="top: 25%;">
+    <div class="title-character">Captain America</div>
+    <div class="title-sub">Led the charge</div>
+  </div>
+
+  <div class="cine-text" id="text3" style="top: 25%;">
+    <div class="title-epic">HE SAVED<br>THE WORLD</div>
+  </div>
+
+  <div class="cine-text" id="text4" style="top: 35%;">
+    <div class="title-sub" style="color: var(--star-white);">But the next morning...</div>
+  </div>
+
+  <div class="cine-text" id="text5" style="top: 40%;">
+    <div class="title-epic" style="font-size: clamp(1.5rem, 5vw, 3.5rem); color: var(--alarm-red);">BRRRING!!!</div>
+  </div>
+
+  <!-- Comedy texts -->
+  <div class="comedy-text" id="thought1" style="top: 18%; left: 50%; transform: translateX(-50%);">
+    <div class="thought-bubble">"Five more minutes... I literally saved the planet yesterday."</div>
+  </div>
+
+  <div class="comedy-text" id="thought2" style="top: 18%; left: 50%; transform: translateX(-50%);">
+    <div class="thought-bubble">"Can't Stark just... invent a snooze button that lasts forever?"</div>
+  </div>
+
+  <div class="comedy-text" id="narrator1" style="bottom: 20%; left: 50%; transform: translateX(-50%);">
+    <div class="narrator-text">He can punch through a wall...</div>
+  </div>
+
+  <div class="comedy-text" id="narrator2" style="bottom: 20%; left: 50%; transform: translateX(-50%);">
+    <div class="narrator-text">...but he cannot punch this alarm off.</div>
+  </div>
+
+  <div class="comedy-text" id="thought3" style="top: 18%; left: 50%; transform: translateX(-50%);">
+    <div class="thought-bubble">"I was frozen for 70 years. I deserve 70 more minutes of sleep."</div>
+  </div>
+
+  <div class="comedy-text" id="narrator3" style="top: 20%; left: 50%; transform: translateX(-50%);">
+    <div class="narrator-text">6:00 AM — MISSED CALL FROM NICK FURY (x14)</div>
+  </div>
+
+  <div class="comedy-text" id="thought4" style="top: 18%; left: 50%; transform: translateX(-50%);">
+    <div class="thought-bubble">"If the world ends again... they'll call back."</div>
+  </div>
+
+  <!-- End credits -->
+  <div class="credits" id="credits">
+    <div class="credits-title">AVENGERS: DOOMSDAY</div>
+    <div class="credits-sub">STARRING STEVE "FIVE MORE MINUTES" ROGERS</div>
+    <div class="credits-sub" style="margin-top: 8px; color: rgba(255,255,255,0.3);">NO ALARMS WERE HARMED IN THE MAKING OF THIS FILM</div>
+  </div>
+
+  <button id="playBtn"><span>PLAY</span></button>
+  <button id="replayBtn">WATCH AGAIN</button>
+  <div id="progress"><div id="progressBar"></div></div>
+</div>
+
+<script>
+const cinema = document.getElementById('cinema');
+const scene1 = document.getElementById('scene1');
+const scene2 = document.getElementById('scene2');
+const flash = document.getElementById('flash');
+const playBtn = document.getElementById('playBtn');
+const replayBtn = document.getElementById('replayBtn');
+const progressBar = document.getElementById('progressBar');
+const particleCanvas = document.getElementById('particles');
+const grainCanvas = document.getElementById('grain');
+const pCtx = particleCanvas.getContext('2d');
+const gCtx = grainCanvas.getContext('2d');
+
+let particles = [];
+let animFrame;
+let playing = false;
+const TOTAL_DURATION = 42000;
+
+function resize() {
+  particleCanvas.width = window.innerWidth;
+  particleCanvas.height = window.innerHeight;
+  grainCanvas.width = window.innerWidth;
+  grainCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Generate cityscape
+function buildCity() {
+  const city = document.getElementById('cityscape');
+  city.innerHTML = '';
+  const w = window.innerWidth;
+  const buildings = [];
+  for (let x = 0; x < w; x += Math.random() * 50 + 30) {
+    const h = Math.random() * 180 + 60;
+    const bw = Math.random() * 40 + 20;
+    const b = document.createElement('div');
+    b.className = 'building' + (Math.random() > 0.5 ? ' burning' : '');
+    b.style.left = x + 'px';
+    b.style.width = bw + 'px';
+    b.style.height = h + 'px';
+    city.appendChild(b);
+    buildings.push(b);
+  }
+  return buildings;
+}
+
+// Particles (embers)
+class Ember {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * particleCanvas.width;
+    this.y = particleCanvas.height + 10;
+    this.size = Math.random() * 3 + 1;
+    this.speedY = -(Math.random() * 2 + 0.5);
+    this.speedX = (Math.random() - 0.5) * 1.5;
+    this.life = 1;
+    this.decay = Math.random() * 0.008 + 0.003;
+    this.hue = Math.random() > 0.3 ? 30 : 10;
+  }
+  update() {
+    this.x += this.speedX + Math.sin(this.y * 0.01) * 0.3;
+    this.y += this.speedY;
+    this.life -= this.decay;
+    if (this.life <= 0) this.reset();
+  }
+  draw(ctx) {
+    ctx.globalAlpha = this.life * 0.8;
+    ctx.fillStyle = `hsl(${this.hue}, 100%, ${50 + (1 - this.life) * 30}%)`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < 120; i++) {
+    const e = new Ember();
+    e.y = Math.random() * particleCanvas.height;
+    particles.push(e);
+  }
+}
+
+function drawParticles() {
+  pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+  particles.forEach(p => { p.update(); p.draw(pCtx); });
+  pCtx.globalAlpha = 1;
+}
+
+// Film grain
+function drawGrain() {
+  const w = grainCanvas.width, h = grainCanvas.height;
+  const img = gCtx.createImageData(w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random() * 255;
+    d[i] = d[i+1] = d[i+2] = v;
+    d[i+3] = 255;
+  }
+  gCtx.putImageData(img, 0, 0);
+}
+
+function animate() {
+  if (!playing) return;
+  drawParticles();
+  if (Math.random() > 0.95) drawGrain();
+  animFrame = requestAnimationFrame(animate);
+}
+
+// Effects
+function flashScreen(dur = 100) {
+  flash.style.opacity = '0.8';
+  setTimeout(() => { flash.style.opacity = '0'; }, dur);
+}
+
+function shakeScreen(dur = 400) {
+  cinema.classList.add('shaking');
+  setTimeout(() => cinema.classList.remove('shaking'), dur);
+}
+
+function showLightning(id, dur = 200) {
+  const el = document.getElementById(id);
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, dur);
+}
+
+function spawnExplosion(x, y, size = 80) {
+  const exp = document.createElement('div');
+  exp.className = 'explosion';
+  exp.style.left = (x - size/2) + 'px';
+  exp.style.top = (y - size/2) + 'px';
+  exp.style.width = size + 'px';
+  exp.style.height = size + 'px';
+  scene1.appendChild(exp);
+  setTimeout(() => exp.remove(), 900);
+}
+
+function showText(id) {
+  document.getElementById(id).classList.add('show');
+}
+
+function hideText(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function showComedy(id) {
+  document.getElementById(id).classList.add('show');
+}
+
+function hideComedy(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// Scene 2 helpers
+function openEyes() {
+  document.getElementById('eyeL').classList.remove('closed');
+  document.getElementById('eyeR').classList.remove('closed');
+}
+
+function closeEyes() {
+  document.getElementById('eyeL').classList.add('closed');
+  document.getElementById('eyeR').classList.add('closed');
+}
+
+function openOneEye() {
+  document.getElementById('eyeR').classList.remove('closed');
+  document.getElementById('eyeL').classList.add('closed');
+}
+
+function startAlarm() {
+  document.getElementById('alarmClock').classList.add('ringing');
+}
+
+function stopAlarm() {
+  document.getElementById('alarmClock').classList.remove('ringing');
+}
+
+function addZzz(x, y, delay) {
+  const z = document.createElement('div');
+  z.className = 'zzz';
+  z.textContent = 'Z';
+  z.style.left = x + 'px';
+  z.style.top = y + 'px';
+  z.style.animationDelay = delay + 's';
+  z.style.fontSize = (18 + Math.random() * 12) + 'px';
+  scene2.querySelector('.bedroom').appendChild(z);
+  return z;
+}
+
+let timeouts = [];
+function schedule(fn, ms) {
+  timeouts.push(setTimeout(fn, ms));
+}
+
+function updateProgress(startTime) {
+  if (!playing) return;
+  const elapsed = Date.now() - startTime;
+  const pct = Math.min((elapsed / TOTAL_DURATION) * 100, 100);
+  progressBar.style.width = pct + '%';
+  if (pct < 100) requestAnimationFrame(() => updateProgress(startTime));
+}
+
+function resetAll() {
+  timeouts.forEach(clearTimeout);
+  timeouts = [];
+  cancelAnimationFrame(animFrame);
+  playing = false;
+
+  scene1.classList.remove('active');
+  scene2.classList.remove('active');
+
+  ['text1','text2','text3','text4','text5'].forEach(hideText);
+  ['thought1','thought2','narrator1','narrator2','thought3','narrator3','thought4'].forEach(hideComedy);
+
+  document.getElementById('credits').classList.remove('show');
+  replayBtn.classList.remove('show');
+  document.getElementById('capSilhouette').style.opacity = '0';
+  document.getElementById('windowLight').style.opacity = '0';
+  document.getElementById('phone').style.opacity = '0';
+  closeEyes();
+  stopAlarm();
+  progressBar.style.width = '0%';
+
+  document.querySelectorAll('.zzz').forEach(z => z.remove());
+  document.querySelectorAll('.explosion').forEach(e => e.remove());
+}
+
+function play() {
+  resetAll();
+  playing = true;
+  playBtn.style.display = 'none';
+
+  buildCity();
+  initParticles();
+  animate();
+
+  const start = Date.now();
+  updateProgress(start);
+
+  // === SCENE 1: APOCALYPSE ===
+  scene1.classList.add('active');
+
+  // Opening lightning and explosions
+  schedule(() => { showLightning('lightning1'); flashScreen(80); shakeScreen(); }, 500);
+  schedule(() => spawnExplosion(window.innerWidth * 0.3, window.innerHeight * 0.5, 100), 800);
+  schedule(() => { showLightning('lightning2'); shakeScreen(); }, 1500);
+  schedule(() => spawnExplosion(window.innerWidth * 0.7, window.innerHeight * 0.4, 120), 1800);
+
+  // Title: THE END OF EVERYTHING
+  schedule(() => { showText('text1'); flashScreen(50); }, 2200);
+  schedule(() => { shakeScreen(); spawnExplosion(window.innerWidth * 0.5, window.innerHeight * 0.6, 90); }, 3000);
+  schedule(() => { showLightning('lightning1'); showLightning('lightning2'); flashScreen(120); shakeScreen(600); }, 3800);
+
+  // Hide title, show Cap
+  schedule(() => hideText('text1'), 5500);
+  schedule(() => {
+    document.getElementById('capSilhouette').style.opacity = '1';
+    flashScreen(200);
+  }, 6000);
+
+  // Cap title
+  schedule(() => showText('text2'), 6500);
+  schedule(() => { shakeScreen(); spawnExplosion(window.innerWidth * 0.2, window.innerHeight * 0.5, 80); }, 7500);
+  schedule(() => { showLightning('lightning2'); spawnExplosion(window.innerWidth * 0.8, window.innerHeight * 0.45, 100); }, 8500);
+
+  // He saved the world
+  schedule(() => hideText('text2'), 9500);
+  schedule(() => { showText('text3'); flashScreen(150); }, 10000);
+
+  // Massive final explosion barrage
+  schedule(() => { shakeScreen(800); flashScreen(200); }, 11500);
+  schedule(() => spawnExplosion(window.innerWidth * 0.4, window.innerHeight * 0.3, 150), 11600);
+  schedule(() => spawnExplosion(window.innerWidth * 0.6, window.innerHeight * 0.5, 130), 11800);
+  schedule(() => { showLightning('lightning1'); showLightning('lightning2'); }, 12000);
+  schedule(() => spawnExplosion(window.innerWidth * 0.5, window.innerHeight * 0.4, 180), 12200);
+
+  // === TRANSITION: Fade to black then Scene 2 ===
+  schedule(() => hideText('text3'), 13500);
+  schedule(() => {
+    document.getElementById('capSilhouette').style.opacity = '0';
+  }, 13800);
+  schedule(() => {
+    flash.style.background = '#000';
+    flash.style.opacity = '1';
+    flash.style.transition = 'opacity 1.5s';
+  }, 14500);
+
+  schedule(() => {
+    scene1.classList.remove('active');
+    playing = true;
+  }, 15500);
+
+  // "But the next morning..."
+  schedule(() => showText('text4'), 16000);
+
+  // === SCENE 2: BEDROOM COMEDY ===
+  schedule(() => {
+    scene2.classList.add('active');
+    flash.style.opacity = '0';
+    setTimeout(() => {
+      flash.style.background = '#fff';
+      flash.style.transition = 'opacity 0.05s';
+    }, 1600);
+  }, 17000);
+
+  schedule(() => hideText('text4'), 18500);
+
+  // Z's floating — Steve is sleeping
+  const bedEl = document.getElementById('bed');
+  const bedRect = { x: window.innerWidth / 2 - 100, y: window.innerHeight * 0.6 };
+  let zzz1, zzz2, zzz3;
+  schedule(() => {
+    zzz1 = addZzz(bedRect.x, bedRect.y - 60, 0);
+    zzz2 = addZzz(bedRect.x + 20, bedRect.y - 80, 0.5);
+    zzz3 = addZzz(bedRect.x + 40, bedRect.y - 70, 1);
+  }, 18800);
+
+  // Alarm goes off!
+  schedule(() => {
+    startAlarm();
+    showText('text5');
+    shakeScreen(300);
+  }, 20500);
+
+  schedule(() => hideText('text5'), 22000);
+
+  // Steve opens one eye
+  schedule(() => {
+    if (zzz1) zzz1.remove();
+    if (zzz2) zzz2.remove();
+    if (zzz3) zzz3.remove();
+    openOneEye();
+  }, 22500);
+
+  // Thought 1: "Five more minutes..."
+  schedule(() => showComedy('thought1'), 23000);
+  schedule(() => hideComedy('thought1'), 26000);
+
+  // Closes eye again
+  schedule(() => closeEyes(), 26200);
+
+  // Narrator: "He can punch through a wall..."
+  schedule(() => showComedy('narrator1'), 26800);
+  schedule(() => hideComedy('narrator1'), 28800);
+
+  // "...but he cannot punch this alarm off."
+  schedule(() => {
+    showComedy('narrator2');
+    startAlarm();
+    shakeScreen(200);
+  }, 29200);
+  schedule(() => hideComedy('narrator2'), 31500);
+
+  // Opens both eyes, stares at alarm
+  schedule(() => {
+    openEyes();
+    stopAlarm();
+  }, 31800);
+
+  // Thought 2: Frozen for 70 years
+  schedule(() => showComedy('thought3'), 32200);
+  schedule(() => hideComedy('thought3'), 35200);
+
+  // Phone lights up with missed calls
+  schedule(() => {
+    document.getElementById('phone').style.opacity = '1';
+    showComedy('narrator3');
+  }, 35500);
+  schedule(() => hideComedy('narrator3'), 38000);
+
+  // Final thought: rolls over
+  schedule(() => {
+    closeEyes();
+    showComedy('thought4');
+    document.getElementById('windowLight').style.opacity = '0.6';
+  }, 38300);
+  schedule(() => hideComedy('thought4'), 40500);
+
+  // End credits
+  schedule(() => {
+    document.getElementById('credits').classList.add('show');
+    stopAlarm();
+  }, 41000);
+
+  schedule(() => {
+    replayBtn.classList.add('show');
+    playing = false;
+  }, 42000);
+}
+
+playBtn.addEventListener('click', play);
+replayBtn.addEventListener('click', () => {
+  play();
+});
+
+// Initial grain frame
+drawGrain();
+</script>
+</body>
+</html>
